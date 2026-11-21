@@ -1,7 +1,7 @@
 class_name BugCatalogue
 extends RefCounted
 
-## The bugs as [DotNpcDef]s built from [BugConfig]. Body and brain are named by path relative to this file,
+## The bugs as [GSNpcDef]s built from [BugConfig]. Body and brain are named by path relative to this file,
 ## so a rebased mounted pack finds them.
 
 const Config := preload("bug_config.gd")
@@ -23,15 +23,15 @@ static func species_of(npc_id: StringName) -> StringName:
 	return &""
 
 
-static func def_for(species: StringName, config: Config) -> DotNpcDef:
+static func def_for(species: StringName, config: Config) -> GSNpcDef:
 	var c := config.species(species)
 	var base := dir()
-	var def := DotNpcDef.make(id_of(species), base.path_join("runtime/bug_body.tscn"))
+	var def := GSNpcDef.make(id_of(species), base.path_join("runtime/bug_body.tscn"))
 	def.display_name = str(c.get("name", String(species)))
 	def.category = &"monster"
 	def.faction = &"hostile"
 	def.brain_script_path = base.path_join("runtime/bug_brain.gd")
-	def.weight = DotNpcDef.Weight.NORMAL
+	def.weight = GSNpcDef.Weight.NORMAL
 	def.cost = int(c.get("cost", 2))
 	def.max_health = float(c.get("health", 100.0))
 	def.move_speed = float(c.get("run_speed", 5.0))
@@ -44,14 +44,14 @@ static func def_for(species: StringName, config: Config) -> DotNpcDef:
 	return def
 
 
-static func build(config: Config = null) -> DotNpcCatalogue:
-	var cat := DotNpcCatalogue.new()
+static func build(config: Config = null) -> GSNpcCatalogue:
+	var cat := GSNpcCatalogue.new()
 	add_to(cat, config)
 	return cat
 
 
 ## Returns how many were added; a refused definition is logged and skipped.
-static func add_to(catalogue: DotNpcCatalogue, config: Config = null) -> int:
+static func add_to(catalogue: GSNpcCatalogue, config: Config = null) -> int:
 	var cfg := config if config != null else Config.load_config()
 	var added := 0
 	for sp in Config.SPECIES:
@@ -59,5 +59,5 @@ static func add_to(catalogue: DotNpcCatalogue, config: Config = null) -> int:
 		if res.ok:
 			added += 1
 		else:
-			DotLog.warn("bug.catalogue", "a bug definition was refused", {"species": String(sp), "why": res.error.message})
+			GSLog.warn("bug.catalogue", "a bug definition was refused", {"species": String(sp), "why": res.error.message})
 	return added

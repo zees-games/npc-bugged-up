@@ -39,16 +39,16 @@ static func spawn_entries() -> Array[Dictionary]:
 	return out
 
 
-## Runs on the server. Returns a DotResult.
+## Runs on the server. Returns a GSResult.
 static func _spawn(ctx: Dictionary, species: StringName) -> Variant:
 	if not bool(ctx.get("authoritative", false)):
-		return DotResult.fail(DotError.CODE_INVALID, "Bugs are spawned by the server.")
+		return GSResult.fail(GSError.CODE_INVALID, "Bugs are spawned by the server.")
 	var world: Variant = ctx.get("world")
 	if not (world is Node) or not is_instance_valid(world):
-		return DotResult.fail(DotError.CODE_INVALID, "No world to put a bug in.")
+		return GSResult.fail(GSError.CODE_INVALID, "No world to put a bug in.")
 	var runtime: Object = Runtime.find_or_create(world as Node)
 	if runtime.spawner.world_count() >= MAX_ALIVE:
-		return DotResult.fail(DotError.CODE_INVALID, "Too many bugs already.")
+		return GSResult.fail(GSError.CODE_INVALID, "Too many bugs already.")
 	var at: Vector3 = ctx.get("at", Vector3.ZERO)
 	var hint: Variant = ctx.get("cfg_hint", {})
 	var count := clampi(int((hint as Dictionary).get("count", 1)) if hint is Dictionary else 1, 1, 4)
@@ -56,7 +56,7 @@ static func _spawn(ctx: Dictionary, species: StringName) -> Variant:
 	for i in count:
 		if runtime.call(&"spawn", species, at + Vector3(float(i) * 1.8, 0.0, 0.0), StringName(str(ctx.get("player_id", &"")))) != null:
 			made += 1
-	DotLog.info(CHANNEL, "spawn menu asked for bugs", {"species": String(species), "made": made})
+	GSLog.info(CHANNEL, "spawn menu asked for bugs", {"species": String(species), "made": made})
 	if made == 0:
-		return DotResult.fail(DotError.CODE_INVALID, "The bug could not be spawned there.")
-	return DotResult.success(made)
+		return GSResult.fail(GSError.CODE_INVALID, "The bug could not be spawned there.")
+	return GSResult.success(made)

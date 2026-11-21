@@ -44,7 +44,7 @@ func pose(node: Node3D, id: String, pose_name: String, opts: Dictionary) -> void
 func profile(id: String) -> Dictionary:
 	var c := _cfg.species(StringName(id))
 	var def := Catalogue.def_for(StringName(id), _cfg)
-	var weight := {DotNpcDef.Weight.NORMAL: "Normal", DotNpcDef.Weight.HEAVY: "Heavy", DotNpcDef.Weight.BOSS: "Boss"}
+	var weight := {GSNpcDef.Weight.NORMAL: "Normal", GSNpcDef.Weight.HEAVY: "Heavy", GSNpcDef.Weight.BOSS: "Boss"}
 	var a: Dictionary = c.get("attack", {})
 	var verb := "Sting" if id != "ant" else "Bite"
 	var hit := "%s damage, %s m reach, every %s s (%s s windup)" % [_n(a.get("damage")), _n(a.get("reach")), _n(a.get("interval")), _n(a.get("windup"))]

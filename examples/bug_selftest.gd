@@ -22,7 +22,7 @@ var _world: Node3D = null
 
 
 func _ready() -> void:
-	DotLog.set_level(DotLog.Level.ERROR)
+	GSLog.set_level(GSLog.Level.ERROR)
 	_run.call_deferred()
 
 
@@ -95,7 +95,7 @@ func _arena(tweak: Callable = Callable()) -> Dictionary:
 	var cfg := Config.load_config()
 	if tweak.is_valid():
 		tweak.call(cfg.data)
-	var spawner := DotNpcSpawner.new()
+	var spawner := GSNpcSpawner.new()
 	spawner.authoritative = true
 	spawner.catalogue = Catalogue.build(cfg)
 	_world.add_child(spawner)
@@ -104,22 +104,22 @@ func _arena(tweak: Callable = Callable()) -> Dictionary:
 	return {"spawner": spawner, "host": host}
 
 
-func _prey(spawner: DotNpcSpawner, at: Array) -> void:
+func _prey(spawner: GSNpcSpawner, at: Array) -> void:
 	var list: Array = []
 	var i := 0
 	for p in at:
-		list.append(DotNpcSenses.Candidate.new(StringName("p%d" % i), p, &"player", 100.0))
+		list.append(GSNpcSenses.Candidate.new(StringName("p%d" % i), p, &"player", 100.0))
 		i += 1
 	spawner.set_candidates(list)
 
 
-func _sim(spawner: DotNpcSpawner, seconds: float) -> void:
+func _sim(spawner: GSNpcSpawner, seconds: float) -> void:
 	for i in int(seconds * 60.0):
 		spawner.tick(1.0 / 60.0)
 		await get_tree().physics_frame
 
 
-func _spawn(spawner: DotNpcSpawner, species: StringName) -> DotNpcInstance:
+func _spawn(spawner: GSNpcSpawner, species: StringName) -> GSNpcInstance:
 	var npc := spawner.spawn(Catalogue.id_of(species), Vector3.ZERO)
 	await get_tree().physics_frame
 	return npc
@@ -193,7 +193,7 @@ func _test_models() -> void:
 func _test_ant() -> void:
 	_section("ant")
 	var a := _arena(_quick)
-	var spawner: DotNpcSpawner = a["spawner"]
+	var spawner: GSNpcSpawner = a["spawner"]
 	var host = a["host"]
 	var npc := await _spawn(spawner, &"ant")
 	_check(npc != null, "an ant spawns")
@@ -215,7 +215,7 @@ func _test_ant() -> void:
 func _test_wasp() -> void:
 	_section("wasp")
 	var a := _arena(_quick)
-	var spawner: DotNpcSpawner = a["spawner"]
+	var spawner: GSNpcSpawner = a["spawner"]
 	var host = a["host"]
 	var npc := await _spawn(spawner, &"wasp")
 	_prey(spawner, [Vector3(1.0, 0.0, 0.0)])
@@ -234,5 +234,5 @@ func _test_provider() -> void:
 	for e in entries:
 		_check(e.get("kind") == "npc" and (e["spawn_fn"] as Callable).is_valid(), "%s is an npc entry with a spawn_fn" % e.get("id"))
 	var r = Provider._spawn({"authoritative": false}, &"ant")
-	_check(r is DotResult and not r.ok, "a client cannot spawn bugs")
+	_check(r is GSResult and not r.ok, "a client cannot spawn bugs")
 	_done()

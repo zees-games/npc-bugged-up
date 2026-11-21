@@ -28,14 +28,14 @@ func _npc_ready() -> void:
 
 
 func _build() -> void:
-	machine = DotNpcAiMachine.new()
+	machine = GSNpcAiMachine.new()
 	initial_state = &"idle"
 	var attack: Dictionary = cfg.get("attack", {})
 	var windup := _f(attack, "windup", 0.3)
-	var idle := DotNpcAiState.make(&"idle", _tick_idle).when(_has_prey, &"hunt")
-	var hunt := DotNpcAiState.make(&"hunt", _tick_hunt).when(_no_prey, &"idle")
+	var idle := GSNpcAiState.make(&"idle", _tick_idle).when(_has_prey, &"hunt")
+	var hunt := GSNpcAiState.make(&"hunt", _tick_hunt).when(_no_prey, &"idle")
 	hunt.when(_can_attack, &"attack")
-	var strike := DotNpcAiState.make(&"attack", _tick_attack.bind(windup))
+	var strike := GSNpcAiState.make(&"attack", _tick_attack.bind(windup))
 	strike.on_enter = _enter_attack
 	strike.on_exit = _exit_attack
 	strike.after(windup + 0.35, &"hunt")
@@ -48,15 +48,15 @@ func _f(d: Dictionary, key: String, fallback: float) -> float:
 	return float(v) if v is float or v is int else fallback
 
 
-func _has_prey(_c: DotNpcAiContext) -> bool:
+func _has_prey(_c: GSNpcAiContext) -> bool:
 	return npc != null and npc.has_target()
 
 
-func _no_prey(_c: DotNpcAiContext) -> bool:
+func _no_prey(_c: GSNpcAiContext) -> bool:
 	return not _has_prey(_c)
 
 
-func _can_attack(_c: DotNpcAiContext) -> bool:
+func _can_attack(_c: GSNpcAiContext) -> bool:
 	if context.now < _next_attack or not npc.has_target():
 		return false
 	var attack: Dictionary = cfg.get("attack", {})
@@ -67,7 +67,7 @@ func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-func _tick_idle(_c: DotNpcAiContext) -> void:
+func _tick_idle(_c: GSNpcAiContext) -> void:
 	_set_action(-1)
 	if remembers_target():
 		steer_along_path(last_known_position(), _f(cfg, "walk_speed", 2.6), context.delta)
@@ -75,7 +75,7 @@ func _tick_idle(_c: DotNpcAiContext) -> void:
 		halt()
 
 
-func _tick_hunt(_c: DotNpcAiContext) -> void:
+func _tick_hunt(_c: GSNpcAiContext) -> void:
 	_set_action(-1)
 	if not npc.has_target():
 		return
@@ -84,7 +84,7 @@ func _tick_hunt(_c: DotNpcAiContext) -> void:
 	steer_along_path(to, _f(cfg, "run_speed", 5.0) if far else _f(cfg, "walk_speed", 2.6) * 1.4, context.delta)
 
 
-func _enter_attack(_c: DotNpcAiContext) -> void:
+func _enter_attack(_c: GSNpcAiContext) -> void:
 	_landed = false
 	attacks_started += 1
 	_set_action(Pose.Anim.ATTACK)
@@ -92,11 +92,11 @@ func _enter_attack(_c: DotNpcAiContext) -> void:
 	face(_dir_to_target())
 
 
-func _exit_attack(_c: DotNpcAiContext) -> void:
+func _exit_attack(_c: GSNpcAiContext) -> void:
 	_set_action(-1)
 
 
-func _tick_attack(_c: DotNpcAiContext, windup: float) -> void:
+func _tick_attack(_c: GSNpcAiContext, windup: float) -> void:
 	halt()
 	var t := machine.elapsed(context.now)
 	if t < windup * 0.8:

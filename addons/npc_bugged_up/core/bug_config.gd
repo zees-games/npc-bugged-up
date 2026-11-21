@@ -1,7 +1,7 @@
 class_name BugConfig
 extends RefCounted
 
-## Every number that tunes a bug: yml merged over [method defaults] by DotAddonConfig (reached by reflection so an
+## Every number that tunes a bug: yml merged over [method defaults] by GSAddonConfig (reached by reflection so an
 ## older dot-core still parses), then env and argv. With no yml a bug must still spawn.
 
 const CHANNEL := "bug.config"
@@ -44,11 +44,11 @@ static func load_config() -> BugConfig:
 	if not (script is Script) or not (script as Script).has_method(&"load_dir"):
 		return out
 	var res: Variant = (script as Script).call(&"load_dir", ADDON, defaults())
-	if res is DotResult and (res as DotResult).ok and (res as DotResult).value is Dictionary:
-		out.data = (res as DotResult).value
+	if res is GSResult and (res as GSResult).ok and (res as GSResult).value is Dictionary:
+		out.data = (res as GSResult).value
 		out.source = String(script.call(&"dir_for", ADDON)) if (script as Script).has_method(&"dir_for") else "cfg"
-	elif res is DotResult:
-		DotLog.warn(CHANNEL, "bug config refused, using built-in defaults", {"why": (res as DotResult).error.message})
+	elif res is GSResult:
+		GSLog.warn(CHANNEL, "bug config refused, using built-in defaults", {"why": (res as GSResult).error.message})
 	return out
 
 
