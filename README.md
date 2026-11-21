@@ -1,6 +1,6 @@
 ![Bugged Up banner](https://raw.githubusercontent.com/zees-games/npc-bugged-up/main/docs/banner.png)
 
-Three human-sized insects for [**GameSpice**](https://gamespice.net) games: a soldier ant (a hard bite), a giant wasp (a poisoning sting) and a giant bee (a fast sting). Built on dot-npc and dot-npc-ai, delivered as a pack, and spawnable from any game's spawn menu. Every number is a yml setting.
+Three human-sized insects for [**GameSpice**](https://gamespice.net) games: a soldier ant (a hard bite), a giant wasp (a poisoning sting) and a giant bee (a fast sting). Built on gs-npc and gs-npc-ai, delivered as a pack, and spawnable from any game's spawn menu. Every number is a yml setting.
 
 ### In GameSpice, Fatal Contact, Playlot and Zombie Zone
 
@@ -8,7 +8,7 @@ Three human-sized insects for [**GameSpice**](https://gamespice.net) games: a so
 - **Zombie Zone:** link the pack into `addons/`. The game's pack scan (`game/zz_packs.gd`) reads `spawn_provider.gd` and adds the bugs to the wave catalogue.
 - **Playlot:** link or install the pack and the spawn menu lists the bugs (`game/playlot_addons.gd` reads `spawn_provider.gd`). Set the `bug_host` meta (see [Use](#use)) to have their hits land on players.
 - **Fatal Contact:** FC's spawner reads only its own three monsters (`game/fc_npcs.gd`) and loads pack weapons, not pack NPCs, so this pack has no effect there yet.
-- **Your own Godot game:** link `addons/npc_bugged_up` beside dot-npc and dot-npc-ai and follow [Use](#use).
+- **Your own Godot game:** link `addons/npc_bugged_up` beside gs-npc and gs-npc-ai and follow [Use](#use).
 
 <!-- gen_readme:summary -->
 | | Bug | Role | Health | Damage |

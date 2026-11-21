@@ -2,12 +2,12 @@ class_name BugConfig
 extends RefCounted
 
 ## Every number that tunes a bug: yml merged over [method defaults] by GSAddonConfig (reached by reflection so an
-## older dot-core still parses), then env and argv. With no yml a bug must still spawn.
+## older gs-core still parses), then env and argv. With no yml a bug must still spawn.
 
 const CHANNEL := "bug.config"
 const ADDON := "npc_bugged_up"
 const SPECIES := [&"ant", &"wasp", &"bee"]
-const ADDON_CONFIG_PATH := "res://addons/dot_core/core/dot_addon_config.gd"
+const ADDON_CONFIG_PATH := "res://addons/gs_core/core/gs_addon_config.gd"
 
 var data: Dictionary = {}
 var source: String = "defaults"

@@ -1,4 +1,4 @@
-extends "res://addons/dot_npc_ai/runtime/dot_npc_ai_brain.gd"
+extends "res://addons/gs_npc_ai/runtime/gs_npc_ai_brain.gd"
 
 ## The mind of every bug: hunt what the senses committed to, then telegraph and land one attack on whoever is
 ## still in reach. Extends the AI brain by path (a mounted pack's globals do not register). Server-authoritative;
