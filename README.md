@@ -23,6 +23,7 @@ Three human-sized insects for [**GameSpice**](https://gamespice.net) games: a so
 Link the pack into a game's `addons/` and let the game's pack scan read `provides.json`. Numbers are in `cfg/addons/npc_bugged_up/*.yml`. The game supplies damage through a host object with `bug_targets()`, `bug_hit(npc, victim, amount, kind, info)` and `bug_status(victim, status, seconds, info)`, set as meta `bug_host` on the `GSNpcSpawner`.
 
 <!-- gen_readme:items -->
+
 ## The bugs
 
 ### Soldier Ant
@@ -94,19 +95,20 @@ Link the pack into a game's `addons/` and let the game's pack scan read `provide
 `./game.sh test` parses every script and runs the suites. `tools/screenshot.sh --all` writes frames to `screenshots/`. `tools/build_bugs.sh` rebuilds the models (Blender 4.x).
 
 <!-- gen_readme:quality -->
+
 ## Quality and ongoing improvement
 
 The models, textures, animations, sounds and maps in this pack are improved automatically and recursively by AI agents. [Nightly](https://github.com/gamemann/nightly) keeps a board of improvement items. Agents pick up an item, make the change, render fresh frames and check them with a visual judge. Judge findings become new items, and the loop repeats until the result is production quality. Improvements ship as new pack versions, and the screenshots in this README are re-shot each time. Some assets are still low quality today.
 <!-- /gen_readme:quality -->
 
-## Credits
-
-The models are original work, built from primitives by `tools/build_bugs.py`, released CC0-1.0. No third-party art is included. See [CREDITS.md](CREDITS.md) and `licence.json`.
-
-## Status: work in progress
+## Status
 
 This repository is still a big work in progress and in active development. A lot already works, but it is not ready for general release or use yet: expect rough edges, crashes and breaking changes. No dates are promised.
 
 - Models and behaviour are added progressively and quality keeps improving; see the quality note above.
 - It is meant for games built on GameSpice (see [gs-bootstrap](https://github.com/gamespice-platform/bootstrap)) and is one part of a very large codebase: many addons and many games, which is a big part of why things take time to finish and polish.
 - Report problems on the [issue tracker](https://github.com/zees-games/npc-bugged-up/issues).
+
+## Credits
+
+The models are original work, built from primitives by `tools/build_bugs.py`, released CC0-1.0. No third-party art is included. See [CREDITS.md](CREDITS.md) and `licence.json`.
