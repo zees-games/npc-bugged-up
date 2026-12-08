@@ -18,6 +18,24 @@ Three human-sized insects for [**GameSpice**](https://gamespice.net) games: a so
 | <a href="#giant-bee"><img src="https://raw.githubusercontent.com/zees-games/npc-bugged-up/main/docs/img/bee_thumb.webp" width="160" alt="Giant Bee"></a> | [Giant Bee](#giant-bee) | Swarmer | 120 | 7 sting |
 <!-- /gen_readme:summary -->
 
+## Download / Getting started
+
+This is a content pack for a GameSpice game, not a standalone download. Install [Godot 4.7](https://godotengine.org/download), then let [gs-bootstrap](https://github.com/gamespice-platform/bootstrap) clone the game and link this pack into it:
+
+```bash
+git clone https://github.com/gamespice-platform/bootstrap.git
+cd gs-bootstrap
+./bootstrap.sh
+```
+
+A ready-to-play bundle is not available yet; it is planned with the games' next release.
+
+## What's in it
+
+| What | Count | Which |
+| --- | --- | --- |
+| NPCs (`provides.json`) | 3 | Soldier Ant, Giant Wasp, Giant Bee |
+
 ## Use
 
 Link the pack into a game's `addons/` and let the game's pack scan read `provides.json`. Numbers are in `cfg/addons/npc_bugged_up/*.yml`. The game supplies damage through a host object with `bug_targets()`, `bug_hit(npc, victim, amount, kind, info)` and `bug_status(victim, status, seconds, info)`, set as meta `bug_host` on the `GSNpcSpawner`.
