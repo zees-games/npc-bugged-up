@@ -102,3 +102,11 @@ The models, textures, animations, sounds and maps in this pack are improved auto
 ## Credits
 
 The models are original work, built from primitives by `tools/build_bugs.py`, released CC0-1.0. No third-party art is included. See [CREDITS.md](CREDITS.md) and `licence.json`.
+
+## Status: work in progress
+
+This repository is still a big work in progress and in active development. A lot already works, but it is not ready for general release or use yet: expect rough edges, crashes and breaking changes. No dates are promised.
+
+- Models and behaviour are added progressively and quality keeps improving; see the quality note above.
+- It is meant for games built on GameSpice (see [gs-bootstrap](https://github.com/gamespice-platform/bootstrap)) and is one part of a very large codebase: many addons and many games, which is a big part of why things take time to finish and polish.
+- Report problems on the [issue tracker](https://github.com/zees-games/npc-bugged-up/issues).
