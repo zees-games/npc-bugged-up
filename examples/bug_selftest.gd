@@ -11,7 +11,7 @@ const Host := preload("../addons/npc_bugged_up/core/bug_host.gd")
 const Runtime := preload("../addons/npc_bugged_up/core/bug_runtime.gd")
 const Provider := preload("../addons/npc_bugged_up/spawn_provider.gd")
 
-const CHECKS := 37 + 3
+const CHECKS := 37 + 4
 const SECTIONS := 6
 
 var _passed := 0
@@ -260,6 +260,9 @@ func _test_feed() -> void:
 	rt.feed_candidates()
 	_check(_listed(rt.spawner.candidates()) == _listed(rt._candidates()) and rt.spawner.candidates().size() == 1,
 		"and what the players group says", str(_listed(rt.spawner.candidates())))
+	var prey: Object = rt.spawner._perception.get(&"prey")
+	var fed: int = prey.get(&"native_fed") if prey != null else 0
+	_check(fed == 2 or _waived(&"GSSimPrey"), "and gs-sim gathered both", "%d of 2" % fed)
 	player.free()
 	rt.free()
 
@@ -269,6 +272,13 @@ func _test_feed() -> void:
 	own.feed_candidates()
 	_check(own.spawner.candidates().size() == 1 and own.spawner.candidates()[0].id == &"mine", "a runtime with its own _candidates keeps it")
 	own.free()
+
+
+## Only a build server may run without the library, and never when GS_SIM_REQUIRE_NATIVE=1 or --require-native asks.
+func _waived(native_class: StringName) -> bool:
+	if OS.get_environment("GS_SIM_REQUIRE_NATIVE") == "1" or "--require-native" in OS.get_cmdline_user_args():
+		return false
+	return OS.has_environment("CI") and not ClassDB.class_exists(native_class)
 
 
 func _listed(list: Array) -> Array:
