@@ -8,9 +8,10 @@ const View := preload("../addons/npc_bugged_up/view/bug_view.gd")
 const Config := preload("../addons/npc_bugged_up/core/bug_config.gd")
 const Catalogue := preload("../addons/npc_bugged_up/core/bug_catalogue.gd")
 const Host := preload("../addons/npc_bugged_up/core/bug_host.gd")
+const Runtime := preload("../addons/npc_bugged_up/core/bug_runtime.gd")
 const Provider := preload("../addons/npc_bugged_up/spawn_provider.gd")
 
-const CHECKS := 37
+const CHECKS := 37 + 3
 const SECTIONS := 6
 
 var _passed := 0
@@ -235,4 +236,45 @@ func _test_provider() -> void:
 		_check(e.get("kind") == "npc" and (e["spawn_fn"] as Callable).is_valid(), "%s is an npc entry with a spawn_fn" % e.get("id"))
 	var r = Provider._spawn({"authoritative": false}, &"ant")
 	_check(r is GSResult and not r.ok, "a client cannot spawn bugs")
+	_test_feed()
 	_done()
+
+
+## The shared batched prey: the same candidates as [code]_candidates()[/code], from rows and from the group, and a
+## subclass's own list still wins.
+func _test_feed() -> void:
+	var rt := Runtime.new()
+	rt.self_ticking = false
+	_world.add_child(rt)
+	rt.candidates_source = func() -> Array: return [{"id": &"far", "position": Vector3(9, 0, 0), "loudness": 3},
+		{"id": "near", "position": Vector3(0, 0, -2)}, {"id": &"up", "position": Vector3(0, 5, -1)}]
+	rt.feed_candidates()
+	_check(_listed(rt.spawner.candidates()) == _listed(rt._candidates()) and rt.spawner.candidates().size() == 3,
+		"the batched prey is what the rows say", str(_listed(rt.spawner.candidates())))
+	rt.candidates_source = Callable()
+	var player := Node3D.new()
+	player.name = "Someone"
+	player.add_to_group(&"players")
+	_world.add_child(player)
+	player.global_position = Vector3(1, 2, 3)
+	rt.feed_candidates()
+	_check(_listed(rt.spawner.candidates()) == _listed(rt._candidates()) and rt.spawner.candidates().size() == 1,
+		"and what the players group says", str(_listed(rt.spawner.candidates())))
+	player.free()
+	rt.free()
+
+	var own := OwnPrey.new()
+	own.self_ticking = false
+	_world.add_child(own)
+	own.feed_candidates()
+	_check(own.spawner.candidates().size() == 1 and own.spawner.candidates()[0].id == &"mine", "a runtime with its own _candidates keeps it")
+	own.free()
+
+
+func _listed(list: Array) -> Array:
+	return list.map(func(c: Object) -> Array: return [StringName(c.id), c.position, StringName(c.faction), c.loudness])
+
+
+class OwnPrey extends Runtime:
+	func _candidates() -> Array:
+		return [GSNpcSenses.Candidate.new(&"mine", Vector3.ZERO, &"player", 12.0)]
