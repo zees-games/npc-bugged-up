@@ -4,6 +4,13 @@ extends Node3D
 ## from [member anim]. Does nothing in `_process` headless (a server never renders); a suite or screenshot
 ## calls [method step]. No `class_name`: a mounted pack's globals do not register.
 
+## The leg pivots by side (left, right), then leg, front to back: named here so a frame builds no strings.
+const LEGS: Array[PackedStringArray] = [["legL1", "legL2", "legL3"], ["legR1", "legR2", "legR3"]]
+const SHINS: Array[PackedStringArray] = [["legL1_lo", "legL2_lo", "legL3_lo"], ["legR1_lo", "legR2_lo", "legR3_lo"]]
+const ANTENNAE: PackedStringArray = ["antennaL", "antennaR"]
+const MANDIBLES: PackedStringArray = ["mandibleL", "mandibleR"]
+const WINGS: PackedStringArray = ["wingL", "wingR"]
+
 enum Anim { IDLE, WALK, RUN, ATTACK, DEAD }
 
 var species: StringName = &"ant"
@@ -79,18 +86,19 @@ func apply() -> void:
 	var attack := 0.0
 	if anim == Anim.ATTACK:
 		attack = sin(clampf(_anim_t / 0.7, 0.0, 1.0) * PI)
-	for side in ["L", "R"]:
+	for side in 2:
+		var left := side == 0
 		for k in 3:
 			# Alternating tripod: legs 1 and 3 on one side move with leg 2 on the other.
-			var tri := 0.0 if (k % 2 == 0) == (side == "L") else PI
+			var tri := 0.0 if (k % 2 == 0) == left else PI
 			var swing := sin(_phase + tri) * amp if moving else 0.0
 			var lift := maxf(0.0, cos(_phase + tri)) * amp * 0.8 if moving else 0.0
-			var sx := -1.0 if side == "L" else 1.0
-			_rot("leg%s%d" % [side, k + 1], Vector3(swing * 0.6, 0.0, sx * lift * 0.5))
-			_rot("leg%s%d_lo" % [side, k + 1], Vector3(lift * 0.4, 0.0, 0.0))
-		_rot("antenna" + side, Vector3(sin(_clock * 3.0 + (1.0 if side == "L" else 0.0)) * 0.12 + attack * 0.4, 0.0, 0.0))
-		_rot("mandible" + side, Vector3(0.0, (-1.0 if side == "L" else 1.0) * (0.15 - attack * 0.6), 0.0))
-		_rot("wing" + side, Vector3(0.0, 0.0, (1.0 if side == "L" else -1.0) * sin(_clock * 48.0) * (0.55 if anim != Anim.DEAD else 0.0)))
+			var sx := -1.0 if left else 1.0
+			_rot(LEGS[side][k], Vector3(swing * 0.6, 0.0, sx * lift * 0.5))
+			_rot(SHINS[side][k], Vector3(lift * 0.4, 0.0, 0.0))
+		_rot(ANTENNAE[side], Vector3(sin(_clock * 3.0 + (1.0 if left else 0.0)) * 0.12 + attack * 0.4, 0.0, 0.0))
+		_rot(MANDIBLES[side], Vector3(0.0, (-1.0 if left else 1.0) * (0.15 - attack * 0.6), 0.0))
+		_rot(WINGS[side], Vector3(0.0, 0.0, (1.0 if left else -1.0) * sin(_clock * 48.0) * (0.55 if anim != Anim.DEAD else 0.0)))
 	_rot("abdomen", Vector3(0.12 * sin(_clock * 1.5) - attack * 0.5, 0.0, 0.0))
 	_rot("stinger", Vector3(-attack * 0.5, 0.0, 0.0))
 	_rot("head", Vector3(attack * 0.5 + sin(_clock * 1.2) * 0.04, 0.0, 0.0))
@@ -101,10 +109,10 @@ func apply() -> void:
 		_fall = move_toward(_fall, 1.0 if anim == Anim.DEAD else 0.0, 0.04)
 		body.transform = Transform3D(rest.basis * Basis.from_euler(Vector3(-attack * 0.35, 0.0, _fall * PI)), rest.origin + Vector3(0.0, bob - _fall * 0.3, attack * 0.0))
 	if anim == Anim.DEAD:
-		for side in ["L", "R"]:
+		for side in 2:
 			for k in 3:
-				_rot("leg%s%d" % [side, k + 1], Vector3(0.0, 0.0, (-1.0 if side == "L" else 1.0) * _fall * 0.9))
-				_rot("leg%s%d_lo" % [side, k + 1], Vector3(_fall * 1.2, 0.0, 0.0))
+				_rot(LEGS[side][k], Vector3(0.0, 0.0, (-1.0 if side == 0 else 1.0) * _fall * 0.9))
+				_rot(SHINS[side][k], Vector3(_fall * 1.2, 0.0, 0.0))
 
 
 func describe() -> Dictionary:
