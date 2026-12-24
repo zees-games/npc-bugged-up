@@ -4,9 +4,10 @@ extends Node3D
 ## from [member anim]. Does nothing in `_process` headless (a server never renders); a suite or screenshot
 ## calls [method step]. No `class_name`: a mounted pack's globals do not register.
 
-## The leg pivots by side (left, right), then leg, front to back: named here so a frame builds no strings.
-const LEGS: Array[PackedStringArray] = [["legL1", "legL2", "legL3"], ["legR1", "legR2", "legR3"]]
-const SHINS: Array[PackedStringArray] = [["legL1_lo", "legL2_lo", "legL3_lo"], ["legR1_lo", "legR2_lo", "legR3_lo"]]
+## The leg pivots, three a side (left first), front to back: named here so a frame builds no strings.
+## Flat on purpose: a const `Array[PackedStringArray]` of literals keeps plain Arrays and reads back "".
+const LEGS: PackedStringArray = ["legL1", "legL2", "legL3", "legR1", "legR2", "legR3"]
+const SHINS: PackedStringArray = ["legL1_lo", "legL2_lo", "legL3_lo", "legR1_lo", "legR2_lo", "legR3_lo"]
 const ANTENNAE: PackedStringArray = ["antennaL", "antennaR"]
 const MANDIBLES: PackedStringArray = ["mandibleL", "mandibleR"]
 const WINGS: PackedStringArray = ["wingL", "wingR"]
@@ -126,8 +127,8 @@ func apply() -> void:
 			var swing := sin(_phase + tri) * amp if moving else 0.0
 			var lift := maxf(0.0, cos(_phase + tri)) * amp * 0.8 if moving else 0.0
 			var sx := -1.0 if left else 1.0
-			_rot(LEGS[side][k], Vector3(swing * 0.6, 0.0, sx * lift * 0.5))
-			_rot(SHINS[side][k], Vector3(lift * 0.4, 0.0, 0.0))
+			_rot(LEGS[side * 3 + k], Vector3(swing * 0.6, 0.0, sx * lift * 0.5))
+			_rot(SHINS[side * 3 + k], Vector3(lift * 0.4, 0.0, 0.0))
 		_rot(ANTENNAE[side], Vector3(sin(_clock * 3.0 + (1.0 if left else 0.0)) * 0.12 + attack * 0.4, 0.0, 0.0))
 		_rot(MANDIBLES[side], Vector3(0.0, (-1.0 if left else 1.0) * (0.15 - attack * 0.6), 0.0))
 		_rot(WINGS[side], Vector3(0.0, 0.0, (1.0 if left else -1.0) * sin(_clock * 48.0) * (0.55 if anim != Anim.DEAD else 0.0)))
@@ -143,8 +144,8 @@ func apply() -> void:
 	if anim == Anim.DEAD:
 		for side in 2:
 			for k in 3:
-				_rot(LEGS[side][k], Vector3(0.0, 0.0, (-1.0 if side == 0 else 1.0) * _fall * 0.9))
-				_rot(SHINS[side][k], Vector3(_fall * 1.2, 0.0, 0.0))
+				_rot(LEGS[side * 3 + k], Vector3(0.0, 0.0, (-1.0 if side == 0 else 1.0) * _fall * 0.9))
+				_rot(SHINS[side * 3 + k], Vector3(_fall * 1.2, 0.0, 0.0))
 
 
 func describe() -> Dictionary:

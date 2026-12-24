@@ -11,7 +11,7 @@ const Host := preload("../addons/npc_bugged_up/core/bug_host.gd")
 const Runtime := preload("../addons/npc_bugged_up/core/bug_runtime.gd")
 const Provider := preload("../addons/npc_bugged_up/spawn_provider.gd")
 
-const CHECKS := 37 + 4 + 3
+const CHECKS := 37 + 4 + 3 + 3
 const SECTIONS := 6
 
 var _passed := 0
@@ -187,6 +187,8 @@ func _test_models() -> void:
 			for m in v.find_children("*", "Node3D", true, false):
 				finite = finite and (m as Node3D).transform.origin.is_finite()
 		_check(finite, "%s: stepping every clip keeps every pivot finite" % sp)
+		var still := _still_legs(v)
+		_check(still.is_empty(), "%s: the script pose moves every leg and shin as it walks" % sp, ", ".join(still))
 		var apart := _native_apart(sp)
 		_check(apart.is_empty() or (apart == "no native" and _waived(&"GSSimBugPose")),
 			"%s: gs-sim moves every pivot as the script does" % sp, apart)
@@ -279,6 +281,24 @@ func _test_feed() -> void:
 
 ## Only a build server may run without the library, and never when GS_SIM_REQUIRE_NATIVE=1 or --require-native asks.
 ## Two bugs stepped alike, one native and one script: where they part, or "" when they agree.
+## The leg pivots the script pose leaves at rest while the bug walks: none, with or without gs-sim.
+func _still_legs(v: Node3D) -> PackedStringArray:
+	v.use_native(false)
+	v.anim = View.Anim.WALK
+	v.speed = 2.5
+	var moved := {}
+	for i in 20:
+		v.step(0.05)
+		for pivot: String in View.LEGS + View.SHINS:
+			if v.has_pivot(pivot) and not v._nodes[pivot].transform.is_equal_approx(v._rest[pivot]):
+				moved[pivot] = true
+	var still := PackedStringArray()
+	for pivot: String in View.LEGS + View.SHINS:
+		if v.has_pivot(pivot) and not moved.has(pivot):
+			still.append(pivot)
+	return still
+
+
 func _native_apart(sp: StringName) -> String:
 	var pair: Array[Node3D] = []
 	for i in 2:
