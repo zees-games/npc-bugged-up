@@ -10,6 +10,14 @@ const SHINS: Array[PackedStringArray] = [["legL1_lo", "legL2_lo", "legL3_lo"], [
 const ANTENNAE: PackedStringArray = ["antennaL", "antennaR"]
 const MANDIBLES: PackedStringArray = ["mandibleL", "mandibleR"]
 const WINGS: PackedStringArray = ["wingL", "wingR"]
+## gs-sim's native pose, reached by name: this pack runs without gs-sim, on the script pose.
+const NATIVE_POSE := &"GSSimBugPose"
+## The native pose's slots, in its order: nine a side, left first, then the middle of the body.
+const NATIVE_SLOTS: PackedStringArray = [
+	"legL1", "legL2", "legL3", "legL1_lo", "legL2_lo", "legL3_lo", "antennaL", "mandibleL", "wingL",
+	"legR1", "legR2", "legR3", "legR1_lo", "legR2_lo", "legR3_lo", "antennaR", "mandibleR", "wingR",
+	"abdomen", "stinger", "head", "body",
+]
 
 enum Anim { IDLE, WALK, RUN, ATTACK, DEAD }
 
@@ -31,6 +39,8 @@ var _model: Node3D = null
 var _nodes: Dictionary = {}
 var _rest: Dictionary = {}
 var _fall: float = 0.0
+## The native pose holding this bug's pivots, or null for the script one.
+var _native: Object = null
 
 
 func _ready() -> void:
@@ -42,6 +52,25 @@ func _ready() -> void:
 	_model = (packed as PackedScene).instantiate() as Node3D
 	add_child(_model)
 	_index(_model)
+	use_native(true)
+
+
+## Poses through gs-sim's native kernel, or through the script (the reference for it) when
+## [param on] is false. Takes the pivots' rests from [member _rest]. False when it is not there.
+func use_native(on: bool) -> bool:
+	_native = null
+	if not on or _model == null or not ClassDB.class_exists(NATIVE_POSE):
+		return false
+	var native: Object = ClassDB.instantiate(NATIVE_POSE)
+	if native == null:
+		return false
+	for slot in NATIVE_SLOTS.size():
+		var pivot: Node3D = _nodes.get(NATIVE_SLOTS[slot])
+		if pivot != null:
+			pivot.transform = _rest[NATIVE_SLOTS[slot]]
+			native.add_pivot(slot, pivot)
+	_native = native
+	return true
 
 
 func _index(n: Node) -> void:
@@ -80,6 +109,9 @@ func _rot(pivot: String, euler: Vector3) -> void:
 
 func apply() -> void:
 	if _model == null:
+		return
+	if _native != null:
+		_fall = _native.apply(anim, _anim_t, _phase, _clock)
 		return
 	var moving := anim == Anim.WALK or anim == Anim.RUN
 	var amp := 0.35 if anim == Anim.WALK else 0.5

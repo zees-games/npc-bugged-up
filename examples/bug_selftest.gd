@@ -11,7 +11,7 @@ const Host := preload("../addons/npc_bugged_up/core/bug_host.gd")
 const Runtime := preload("../addons/npc_bugged_up/core/bug_runtime.gd")
 const Provider := preload("../addons/npc_bugged_up/spawn_provider.gd")
 
-const CHECKS := 37 + 4
+const CHECKS := 37 + 4 + 3
 const SECTIONS := 6
 
 var _passed := 0
@@ -187,6 +187,9 @@ func _test_models() -> void:
 			for m in v.find_children("*", "Node3D", true, false):
 				finite = finite and (m as Node3D).transform.origin.is_finite()
 		_check(finite, "%s: stepping every clip keeps every pivot finite" % sp)
+		var apart := _native_apart(sp)
+		_check(apart.is_empty() or (apart == "no native" and _waived(&"GSSimBugPose")),
+			"%s: gs-sim moves every pivot as the script does" % sp, apart)
 		v.queue_free()
 	_done()
 
@@ -275,6 +278,41 @@ func _test_feed() -> void:
 
 
 ## Only a build server may run without the library, and never when GS_SIM_REQUIRE_NATIVE=1 or --require-native asks.
+## Two bugs stepped alike, one native and one script: where they part, or "" when they agree.
+func _native_apart(sp: StringName) -> String:
+	var pair: Array[Node3D] = []
+	for i in 2:
+		var v = View.new()
+		v.species = sp
+		v.manual = true
+		_world.add_child(v)
+		pair.append(v)
+	var out := "" if pair[0].use_native(true) else "no native"
+	pair[1].use_native(false)
+	if out.is_empty():
+		for anim in View.Anim.values():
+			for i in 30:
+				for v in pair:
+					v.anim = anim
+					v.speed = 2.5
+					v.step(0.05)
+				if out.is_empty():
+					out = _pivots_apart(pair, "%s step %d" % [View.Anim.keys()[anim], i])
+	for v in pair:
+		v.queue_free()
+	return out
+
+
+func _pivots_apart(pair: Array[Node3D], at: String) -> String:
+	for pivot in View.NATIVE_SLOTS:
+		if pair[0].has_pivot(pivot):
+			var got: Transform3D = pair[0]._nodes[pivot].transform
+			var want: Transform3D = pair[1]._nodes[pivot].transform
+			if not got.is_equal_approx(want):
+				return "%s, %s: %s, not %s" % [at, pivot, got, want]
+	return ""
+
+
 func _waived(native_class: StringName) -> bool:
 	if OS.get_environment("GS_SIM_REQUIRE_NATIVE") == "1" or "--require-native" in OS.get_cmdline_user_args():
 		return false
